@@ -18,12 +18,13 @@ Step IDs follow the [revised implementation roadmap](03-revised-architecture-and
 
 ## P2 — ICAP protocol implementation
 
+Each P2 step adds its own permanent JUnit 5 unit tests using the Surefire naming convention from P1.S2. Use in-memory streams and synthetic byte fixtures. Build expected wire bytes independently of production encoders. P3.S7 covers loopback TCP and the embedded server.
+
 - **[P2.S1 — Request and response models](roadmap/P2.S1-request-and-response-models.md).** Model the fields needed for one REQMOD file upload and its ICAP response, including status, headers, and encapsulated sections.
 - **[P2.S2 — Request encoding and response parsing](roadmap/P2.S2-request-encoding-and-response-parsing.md).** Serialize the ICAP request and parse the response status, headers, and body when present.
 - **[P2.S3 — HTTP encapsulation and byte offsets](roadmap/P2.S3-http-encapsulation-and-byte-offsets.md).** Encapsulate an HTTP upload request and compute the `Encapsulated` offsets from the serialized byte lengths.
 - **[P2.S4 — Chunked body encoding and decoding](roadmap/P2.S4-chunked-body-encoding-and-decoding.md).** Send the binary file as ICAP chunks and decode chunked encapsulated response bodies.
 - **[P2.S6 — Preview negotiation](roadmap/P2.S6-preview-negotiation.md).** When a preview size is configured explicitly, send the preview and wait for the server's reply. Send the remaining bytes on `100 Continue` or finish on a final response. Mark the preview with `ieof` when it contains the entire file.
-- **[P2.S7 — Protocol unit tests](roadmap/P2.S7-protocol-unit-tests.md).** Use byte fixtures to verify framing, offsets, binary chunk round trips, response parsing, and preview termination and continuation.
 
 ## P3 — ICAP client and basic integration
 
