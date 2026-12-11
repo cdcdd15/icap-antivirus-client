@@ -7,7 +7,7 @@ Step IDs follow the [revised implementation roadmap](03-revised-architecture-and
 ## Instructions for the implementing AI
 
 1. Read this roadmap and the linked step handoffs before implementing. Preserve the 13 step identifiers and their order.
-2. Use one Java 17 Maven module, standard Java networking, REQMOD, and plain TCP. Keep the business, protocol, and transport responsibilities separate within the module.
+2. Implement the listed steps in order. Use one Java 17 Maven module, standard Java networking, REQMOD, and plain TCP. Keep the business, protocol, and transport responsibilities separate within the module.
 3. Add permanent JUnit tests with each P2 step, with configuration in P1.S5, and with verdict interpretation in P3.S6. Author expected fixtures independently of the production codecs. Use the embedded Java socket endpoint in P3.S7 for loopback integration tests.
 4. Run the applicable Maven test command after each step and resolve failures before marking the step complete. Record changed files, commands, actual results, and blockers. Mark tests as unverified when they cannot run.
 5. Keep the implementation within the MWE scope. Frameworks, extra modules, additional protocol methods, TLS, standalone server packaging, real antivirus, Docker, and detailed learning material are deferred.
@@ -18,7 +18,7 @@ Step IDs follow the [revised implementation roadmap](03-revised-architecture-and
 
 Implement and validate full-body REQMOD first. Keep P2.S6 in its existing position and verify its preview logic with protocol unit tests. In P3.S7, confirm that the full-body exchange works over loopback before enabling preview integration scenarios.
 
-![MWE implementation milestones](icap-mwe-roadmap-validation/diagrams/04-mwe-milestones.svg)
+![MWE implementation milestones](assets/svg/mwe-milestones.svg)
 
 ## Implementation focus by step
 
@@ -60,5 +60,5 @@ Each P2 step adds its own permanent JUnit 5 unit tests using the Surefire naming
 - [ ] Disabled, partial, and complete preview flows work. An early final response stops transmission.
 - [ ] Technical failures remain distinct from antivirus verdicts. Unknown or malformed responses never return `CLEAN`.
 - [ ] Sockets and streams close on success and failure.
-- [ ] The root `README.md` contains the prerequisites, configuration instructions, and commands needed to reproduce the example.
+- [ ] The root `README.md` contains the prerequisites, project layout, configuration instructions, and commands needed to reproduce the example.
 - [ ] The implementation stays within the [P1.S1 architecture and scope](roadmap/P1.S1-maven-project-initialization.md#architecture-and-scope).
