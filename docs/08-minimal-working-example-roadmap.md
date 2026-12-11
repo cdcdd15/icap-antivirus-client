@@ -4,6 +4,22 @@ Build a Java 17 Maven client that sends a file to an embedded Java ICAP mock ser
 
 Step IDs follow the [revised implementation roadmap](03-revised-architecture-and-roadmap.md#4-implementation-roadmap--part-1).
 
+## Instructions for the implementing AI
+
+1. Read this roadmap and the linked step handoffs before implementing. Preserve the 13 step identifiers and their order.
+2. Use one Java 17 Maven module, standard Java networking, REQMOD, and plain TCP. Keep the business, protocol, and transport responsibilities separate within the module.
+3. Add permanent JUnit tests with each P2 step, with configuration in P1.S5, and with verdict interpretation in P3.S6. Author expected fixtures independently of the production codecs. Use the embedded Java socket endpoint in P3.S7 for loopback integration tests.
+4. Run the applicable Maven test command after each step and resolve failures before marking the step complete. Record changed files, commands, actual results, and blockers. Mark tests as unverified when they cannot run.
+5. Keep the implementation within the MWE scope. Frameworks, extra modules, additional protocol methods, TLS, standalone server packaging, real antivirus, Docker, and detailed learning material are deferred.
+6. Use the same scripted verdict contract in the client and the embedded server fixtures. Keep technical failures distinct from scan results. The embedded tests validate the synthetic contract and client communication.
+7. Deliver the Maven sources, tests, configuration, and a minimal root README. Run `mvn clean verify` and check every item in the [completion criteria](#completion-criteria) before reporting acceptance.
+
+## Implementation milestones
+
+Implement and validate full-body REQMOD first. Keep P2.S6 in its existing position and verify its preview logic with protocol unit tests. In P3.S7, confirm that the full-body exchange works over loopback before enabling preview integration scenarios.
+
+![MWE implementation milestones](icap-mwe-roadmap-validation/diagrams/04-mwe-milestones.svg)
+
 ## Implementation focus by step
 
 ![Roadmap steps grouped by phase, with the file type, unit-test relevance, and development target for each step](assets/svg/05-minimal-working-example-focus.svg)
@@ -32,10 +48,17 @@ Each P2 step adds its own permanent JUnit 5 unit tests using the Surefire naming
 - **[P3.S2 — Plain TCP communication](roadmap/P3.S2-plain-tcp-communication.md).** Implement the connection with a Java socket, apply connect and read timeouts, and close it after each scan.
 - **[P3.S3 — REQMOD execution](roadmap/P3.S3-reqmod-execution.md).** Send the file as the body of an encapsulated HTTP upload request and read the final ICAP response. REQMOD is the single scan method for this example and follows the [project's REQMOD-first implementation order](01-icap-antivirus-client.md).
 - **[P3.S6 — Antivirus scan orchestration](roadmap/P3.S6-antivirus-scan-orchestration.md).** Expose a single `Path`-based scan operation that returns a recognized clean or infected verdict. Surface file, transport, and protocol failures separately. Add unit tests for verdict mapping and failure propagation.
-- **P3.S7 — Embedded Java mock server and end-to-end integration tests.** Start a Java socket server from JUnit on a dynamically assigned loopback port and close it during test teardown. Have it independently read the REQMOD upload, capture the decoded file bytes, and return a scripted response. Run the production scan entry point against it with a real temporary binary file for clean and infected outcomes. Assert that the captured bytes match the source file and exercise the configured preview continuation path. Verify that socket failures propagate as technical failures and that connections close.
+- **[P3.S7 — Embedded Java mock server and end-to-end integration tests](roadmap/P3.S7-embedded-server-and-integration-tests.md).** Start a Java socket server from JUnit on a dynamically assigned loopback port and close it during test teardown. Have it independently read the REQMOD upload, capture the decoded file bytes, and return a scripted response. Run the production scan entry point against it with a real temporary binary file for clean, infected, unrecognized, and error outcomes. Assert that the captured bytes match the source file and exercise the configured preview continuation path. Verify that socket failures propagate as technical failures and that connections close.
 
 ## Completion criteria
 
-- `mvn clean verify` passes with the embedded Java server started and stopped by the integration tests.
-- The production client sends a real REQMOD request over loopback TCP, and the server receives the original binary file bytes.
-- The scan entry point returns the expected clean and infected results for the server's scripted responses.
+- [ ] `mvn clean verify` passes, and the Surefire and Failsafe reports confirm that both suites executed.
+- [ ] JUnit starts and stops the embedded Java server automatically.
+- [ ] The production client sends a real REQMOD request over loopback TCP.
+- [ ] The server receives the original binary bytes unchanged in complete-body cases.
+- [ ] The scan entry point returns the expected scripted `CLEAN` and `INFECTED` results.
+- [ ] Disabled, partial, and complete preview flows work. An early final response stops transmission.
+- [ ] Technical failures remain distinct from antivirus verdicts. Unknown or malformed responses never return `CLEAN`.
+- [ ] Sockets and streams close on success and failure.
+- [ ] The root `README.md` contains the prerequisites, configuration instructions, and commands needed to reproduce the example.
+- [ ] The implementation stays within the [P1.S1 architecture and scope](roadmap/P1.S1-maven-project-initialization.md#architecture-and-scope).
