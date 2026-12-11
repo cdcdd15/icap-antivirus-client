@@ -21,7 +21,7 @@
   <text x="20" y="184" font-size="13" font-weight="600" fill="#253244">P1.S5</text>
   <text x="88" y="184" font-size="14" font-weight="400" fill="#253244">Basic external configuration</text>
   <text x="450" y="184" font-size="14" font-weight="400" fill="#166534">Java + configuration</text>
-  <text x="616" y="184" font-size="14" font-weight="400" fill="#1d4ed8">Relevant</text>
+  <text x="616" y="184" font-size="14" font-weight="400" fill="#1d4ed8">Write</text>
   <text x="725" y="184" font-size="14" font-weight="400" fill="#6d28d9">Client</text>
   <rect x="15" y="213" width="930" height="30" rx="5" fill="#f1f5f9"/>
   <text x="24" y="233" font-size="15" font-weight="600" fill="#253244">P2 — ICAP protocol implementation</text>
@@ -66,7 +66,7 @@
   <text x="20" y="537" font-size="13" font-weight="600" fill="#253244">P3.S2</text>
   <text x="88" y="537" font-size="14" font-weight="400" fill="#253244">Plain TCP communication</text>
   <text x="450" y="537" font-size="14" font-weight="400" fill="#166534">Java</text>
-  <text x="616" y="537" font-size="14" font-weight="400" fill="#64748b">—</text>
+  <text x="616" y="537" font-size="14" font-weight="400" fill="#1d4ed8">Relevant</text>
   <text x="725" y="537" font-size="14" font-weight="400" fill="#6d28d9">Client</text>
   <text x="20" y="566" font-size="13" font-weight="600" fill="#253244">P3.S3</text>
   <text x="88" y="566" font-size="14" font-weight="400" fill="#253244">REQMOD execution</text>
@@ -76,7 +76,7 @@
   <text x="20" y="595" font-size="13" font-weight="600" fill="#253244">P3.S6</text>
   <text x="88" y="595" font-size="14" font-weight="400" fill="#253244">Antivirus scan orchestration</text>
   <text x="450" y="595" font-size="14" font-weight="400" fill="#166534">Java</text>
-  <text x="616" y="595" font-size="14" font-weight="400" fill="#1d4ed8">Relevant</text>
+  <text x="616" y="595" font-size="14" font-weight="400" fill="#1d4ed8">Write</text>
   <text x="725" y="595" font-size="14" font-weight="400" fill="#6d28d9">Client</text>
   <text x="20" y="624" font-size="13" font-weight="600" fill="#253244">P3.S7</text>
   <text x="88" y="624" font-size="14" font-weight="400" fill="#253244">Embedded mock server and end-to-end tests</text>
