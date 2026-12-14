@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="248" viewBox="0 0 1200 248" font-family="Arial, sans-serif" role="img" aria-labelledby="title description">
+  <title id="title">Implementation focus by step</title>
+  <desc id="description">Four standalone mock server steps with their files, verification methods, development targets, and Done and Validated statuses. Steps 2 through 4 are checked in both columns.</desc>
+  <rect width="100%" height="100%" fill="white"/>
+  <text x="20" y="32" font-size="21" font-weight="600" fill="#253244">Implementation focus by step</text>
+  <rect x="15" y="51" width="1170" height="30" rx="5" fill="#f1f5f9"/>
+  <text x="24" y="71" font-size="15" font-weight="600" fill="#253244">Standalone Java mock server</text>
+  <text x="24" y="101" font-size="13" font-weight="600" fill="#253244">Step</text>
+  <text x="76" y="101" font-size="13" font-weight="600" fill="#253244">Work</text>
+  <text x="400" y="101" font-size="13" font-weight="600" fill="#166534">Files</text>
+  <text x="580" y="101" font-size="13" font-weight="600" fill="#1d4ed8">Verification</text>
+  <text x="830" y="101" font-size="13" font-weight="600" fill="#6d28d9">Development target</text>
+  <text x="1035" y="101" font-size="13" font-weight="600" fill="#253244" text-anchor="middle">Done</text>
+  <text x="1135" y="101" font-size="13" font-weight="600" fill="#253244" text-anchor="middle">Validated</text>
+  <text x="24" y="128" font-size="14" font-weight="600" fill="#253244">1</text>
+  <text x="76" y="128" font-size="14" font-weight="400" fill="#253244">Share the server core</text>
+  <text x="400" y="128" font-size="14" font-weight="400" fill="#166534">Java + Maven XML</text>
+  <text x="580" y="128" font-size="14" font-weight="400" fill="#1d4ed8">Embedded regression checks</text>
+  <text x="830" y="128" font-size="14" font-weight="400" fill="#6d28d9">Shared server core</text>
+  <rect x="1028" y="115" width="14" height="14" rx="2" fill="white" stroke="#64748b"/>
+  <rect x="1128" y="115" width="14" height="14" rx="2" fill="white" stroke="#64748b"/>
+  <text x="24" y="159" font-size="14" font-weight="600" fill="#253244">2</text>
+  <text x="76" y="159" font-size="14" font-weight="400" fill="#253244">Implement REQMOD and scripted responses</text>
+  <text x="400" y="159" font-size="14" font-weight="400" fill="#166534">Java</text>
+  <text x="580" y="159" font-size="14" font-weight="400" fill="#1d4ed8">Codec and scenario coverage</text>
+  <text x="830" y="159" font-size="14" font-weight="400" fill="#6d28d9">ICAP exchange</text>
+  <rect x="1028" y="146" width="14" height="14" rx="2" fill="white" stroke="#64748b"/>
+  <path d="M1031 153 l3 3 l5 -6" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1128" y="146" width="14" height="14" rx="2" fill="white" stroke="#64748b"/>
+  <path d="M1131 153 l3 3 l5 -6" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="24" y="190" font-size="14" font-weight="600" fill="#253244">3</text>
+  <text x="76" y="190" font-size="14" font-weight="400" fill="#253244">Package and manage the process</text>
+  <text x="400" y="190" font-size="14" font-weight="400" fill="#166534">Java + Maven XML</text>
+  <text x="580" y="190" font-size="14" font-weight="400" fill="#1d4ed8">CLI and lifecycle checks</text>
+  <text x="830" y="190" font-size="14" font-weight="400" fill="#6d28d9">Standalone executable</text>
+  <rect x="1028" y="177" width="14" height="14" rx="2" fill="white" stroke="#64748b"/>
+  <path d="M1031 184 l3 3 l5 -6" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1128" y="177" width="14" height="14" rx="2" fill="white" stroke="#64748b"/>
+  <path d="M1131 184 l3 3 l5 -6" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="24" y="221" font-size="14" font-weight="600" fill="#253244">4</text>
+  <text x="76" y="221" font-size="14" font-weight="400" fill="#253244">Verify the standalone server directly</text>
+  <text x="400" y="221" font-size="14" font-weight="400" fill="#166534">Synthetic binary fixtures</text>
+  <text x="580" y="221" font-size="14" font-weight="400" fill="#1d4ed8">Direct TCP probe</text>
+  <text x="830" y="221" font-size="14" font-weight="400" fill="#6d28d9">Running server</text>
+  <rect x="1028" y="208" width="14" height="14" rx="2" fill="white" stroke="#64748b"/>
+  <path d="M1031 215 l3 3 l5 -6" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1128" y="208" width="14" height="14" rx="2" fill="white" stroke="#64748b"/>
+  <path d="M1131 215 l3 3 l5 -6" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
