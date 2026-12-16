@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+scanner=$(getent ahostsv4 clamav | awk 'NR == 1 {print $1}')
+test -n "$scanner"
+group=$(cat /etc/c-icap/spool-group)
+install -d -o c-icap -g c-icap /run/c-icap
+install -d -o c-icap -g "$group" -m 2750 /var/spool/icap
+sed -e "s/^Group .*/Group $group/" \
+    -e 's|^TmpDir .*|TmpDir /var/spool/icap|' \
+    -e 's/^Timeout .*/Timeout 30/' \
+    /etc/c-icap/c-icap.conf > /run/c-icap.conf
+printf '\nInclude /etc/c-icap/avscan.conf\nclamd_mod.ClamdHost %s\n' "$scanner" >> /run/c-icap.conf
+printf '%s\n' "$scanner" > /run/icap-scanner-ip
+
+exec c-icap -N -D -d 2 -f /run/c-icap.conf

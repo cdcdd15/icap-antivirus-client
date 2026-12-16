@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+
+scanner=$(cat /run/icap-scanner-ip)
+exec 3<>"/dev/tcp/$scanner/3310"
+printf 'nPING\n' >&3
+IFS= read -r reply <&3
+[[ "$reply" == PONG ]]
+response=$(c-icap-client -i 127.0.0.1 -s avscan -v 2>&1)
+grep -q 'ICAP/1.0 200' <<<"$response"
+grep -q 'Methods:.*REQMOD' <<<"$response"

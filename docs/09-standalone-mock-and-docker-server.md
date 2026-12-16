@@ -9,71 +9,7 @@ Use the [standalone Java mock](server/standalone-mock/roadmap.md) for determinis
 
 ## Direct REQMOD probe
 
-Save the following as `probe_icap.py`. It uses Python 3's standard library to send one ICAP request directly over loopback. The optional fourth argument enables preview and sets its size. The probe prints the ICAP headers and any encapsulated HTTP headers. Wire format reference. [RFC 3507](https://www.rfc-editor.org/rfc/rfc3507)
-
-```python
-import socket
-import sys
-from pathlib import Path
-
-port, service, filename = sys.argv[1:4]
-preview = int(sys.argv[4]) if len(sys.argv) > 4 else None
-if preview is not None and preview < 0:
-    raise SystemExit("Preview size must be nonnegative")
-body = Path(filename).read_bytes()
-http = (
-    "POST /upload HTTP/1.1\r\nHost: example.invalid\r\n"
-    "Content-Type: application/octet-stream\r\n"
-    f"Content-Length: {len(body)}\r\n\r\n"
-).encode("ascii")
-endpoint = f"127.0.0.1:{port}"
-headers = [
-    f"REQMOD icap://{endpoint}/{service} ICAP/1.0",
-    f"Host: {endpoint}",
-    "Allow: 204",
-    "Connection: close",
-    f"Encapsulated: req-hdr=0, req-body={len(http)}",
-]
-if preview is not None:
-    headers.append(f"Preview: {preview}")
-
-def read_headers(stream):
-    lines = []
-    while True:
-        line = stream.readline()
-        if line == b"\r\n":
-            break
-        if not line:
-            raise EOFError("Incomplete header block")
-        lines.append(line)
-    print(b"".join(lines).decode("ascii", errors="replace"), end="")
-    return lines
-
-def chunk(data):
-    if not data:
-        return b""
-    return f"{len(data):x}\r\n".encode("ascii") + data + b"\r\n"
-
-with socket.create_connection(("127.0.0.1", int(port)), timeout=10) as conn:
-    with conn.makefile("rb") as stream:
-        conn.sendall(("\r\n".join(headers) + "\r\n\r\n").encode("ascii") + http)
-        prefix = body if preview is None else body[:preview]
-        complete_preview = preview is not None and len(prefix) == len(body)
-        terminator = b"0; ieof\r\n\r\n" if complete_preview else b"0\r\n\r\n"
-        conn.sendall(chunk(prefix) + terminator)
-        response = read_headers(stream)
-        if response[0].split()[1] == b"100":
-            if preview is None or complete_preview:
-                raise RuntimeError("Unexpected 100 Continue")
-            conn.sendall(chunk(body[len(prefix):]) + b"0\r\n\r\n")
-            response = read_headers(stream)
-            if response[0].split()[1] == b"100":
-                raise RuntimeError("Repeated 100 Continue")
-        if any(line.lower().startswith(b"encapsulated:") and
-               (b"req-hdr=0" in line or b"res-hdr=0" in line)
-               for line in response):
-            read_headers(stream)
-```
+Run the repository's [Python 3 probe](../servers/docker/probe_icap.py) from the repository root. It sends one REQMOD request over loopback and prints the ICAP headers and any encapsulated HTTP headers. The optional fourth argument enables preview and sets its size in bytes. Use `--expect clean`, `--expect eicar`, or `--expect unavailable` for automated verdict checks. [RFC 3507](https://www.rfc-editor.org/rfc/rfc3507)
 
 ## Standalone Java mock
 
@@ -121,9 +57,9 @@ In another terminal, create a small binary fixture and probe the running server:
 
 ```bash
 printf 'abc\000xyz' > benign.bin
-python3 probe_icap.py 1344 avscan benign.bin
-python3 probe_icap.py 1344 avscan benign.bin 3
-python3 probe_icap.py 1344 avscan benign.bin 7
+python3 servers/docker/probe_icap.py 1344 avscan benign.bin
+python3 servers/docker/probe_icap.py 1344 avscan benign.bin 3
+python3 servers/docker/probe_icap.py 1344 avscan benign.bin 7
 ```
 
 Expect a final `204` in the clean scenario. The second probe should print `100 Continue` before the final response. The third should receive the final response immediately because the entire seven-byte file fits the preview. Check the server's decoded byte count. Restart with the infected scenario and repeat the full-body probe. Expect ICAP `200`, encapsulated HTTP `403`, and the synthetic virus marker. Repeat with the scripted `unavailable` scenario. Verify shutdown with Ctrl+C and confirm the port can be rebound.
@@ -137,22 +73,8 @@ Expect a final `204` in the clean scenario. The second probe should print `100 C
 3. Publish only ICAP on the host using `127.0.0.1:11344:1344`. Keep ClamAV private. Persist signatures in a named volume at `/var/lib/clamav` and use the image's supported FreshClam setup. Align upload, scan, and timeout limits. Check that scanner errors and skipped scans fail the server check instead of being accepted as clean. [Compose networking](https://docs.docker.com/compose/how-tos/networking/) · [ClamAV Docker configuration](https://docs.clamav.net/manual/Installing/Docker.html)
 4. Give ClamAV a bounded readiness check that confirms its daemon can answer after loading signatures. Start c-icap after ClamAV is healthy. Add a bounded probe for the configured ICAP service and a scan smoke test before probing verdicts. A TCP connection alone does not demonstrate scanner readiness. [Compose startup ordering](https://docs.docker.com/compose/how-tos/startup-order/)
 
-### Establish the real-server contract
+### Verify real-server scan responses
 
 Start with full-body REQMOD and preview disabled. Scan a benign binary fixture and an official harmless antivirus test fixture. Record the observed ICAP status, relevant headers, encapsulated HTTP status, server-side scan outcome, and engine and signature versions. Use that evidence to define the Docker test expectations. Keep the synthetic Java mock mapping scoped to the mock. Include a scanner-unavailable case and verify that it cannot produce a clean verdict.
 
-### Run and verify
-
-From the repository root:
-
-```bash
-docker compose -f servers/docker/compose.yaml config
-docker compose -f servers/docker/compose.yaml up -d --build --wait --wait-timeout 180
-python3 probe_icap.py 11344 avscan benign.bin
-python3 probe_icap.py 11344 avscan /path/to/harmless-antivirus-test-fixture
-docker compose -f servers/docker/compose.yaml down
-```
-
-Use the same benign binary fixture from the mock check. Compare both probe responses with the c-icap and ClamAV logs before recording the verdict contract.
-
-If startup or a scan fails, inspect `docker compose -f servers/docker/compose.yaml ps` and `docker compose -f servers/docker/compose.yaml logs icap clamav`. Check signature readiness, service loading, scanner connectivity and spool permissions. Run teardown after failures as well. Keep the named signature volume across ordinary shutdowns.
+See the [Docker scan results and reproduction guides](server/docker/roadmap.md#step-3-scan-results).

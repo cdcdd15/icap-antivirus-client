@@ -1,0 +1,36 @@
+services:
+  clamav:
+    image: ${CLAMAV_IMAGE:?Load stack.env with --env-file}
+    volumes:
+      - signatures:/var/lib/clamav
+      - spool:/var/spool/icap:ro
+    healthcheck:
+      test: ["CMD", "clamdscan", "--ping=1"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 60s
+
+  icap:
+    build:
+      context: .
+      args:
+        CLAMAV_IMAGE: ${CLAMAV_IMAGE:?Load stack.env with --env-file}
+    depends_on:
+      clamav:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "127.0.0.1:11344:1344"
+    volumes:
+      - spool:/var/spool/icap
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/icap-healthcheck"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  signatures:
+  spool:

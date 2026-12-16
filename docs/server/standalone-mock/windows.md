@@ -35,14 +35,14 @@ Start the source server from the repository root in one PowerShell window:
 java .\servers\standalone-mock\src\main\java\MockServer.java --bind 127.0.0.1 --port 1344 --scenario clean
 ```
 
-Wait for `READY 1344`. Save the [direct REQMOD probe](../../09-standalone-mock-and-docker-server.md#direct-reqmod-probe) as `probe_icap.py` in the repository root. Open a second PowerShell window at the same location and run:
+Wait for `READY 1344`. Open a second PowerShell window at the same location and run:
 
 ```powershell
 $fixture = Join-Path (Get-Location).Path 'benign.bin'
 [IO.File]::WriteAllBytes($fixture, [byte[]](97, 98, 99, 0, 120, 121, 122))
-python .\probe_icap.py 1344 avscan $fixture
-python .\probe_icap.py 1344 avscan $fixture 3
-python .\probe_icap.py 1344 avscan $fixture 7
+python .\servers\docker\probe_icap.py 1344 avscan $fixture
+python .\servers\docker\probe_icap.py 1344 avscan $fixture 3
+python .\servers\docker\probe_icap.py 1344 avscan $fixture 7
 ```
 
 Expect a final `204` in all three exchanges and a preceding `100 Continue` only for the three-byte preview. Press Ctrl+C in the server window to stop it.
