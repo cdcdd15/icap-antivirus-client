@@ -1,11 +1,5 @@
 # D5 — Preview negotiation
 
-**Study outline — expand with Codex.**
-
-## Learning objective
-
-Understand the impact of a mandatory preview requirement on P2.S6 and integration testing.
-
 ## Main technical concepts to understand
 
 - Full-body scanning versus preview negotiation and why preview introduces additional state.
@@ -14,18 +8,72 @@ Understand the impact of a mandatory preview requirement on P2.S6 and integratio
 - Boundary cases: empty content and sizes below, equal to and above the preview limit.
 - Do not equate an early final response with a confirmed clean file without the provider contract.
 
-## Worked example to develop
+## Client and server interaction
 
-Compare full-body, partial-preview continuation, early final and complete-preview flows in a sequence diagram. Identify which bytes are transmitted in each.
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as ICAP client
+    participant S as ICAP server
+    alt Preview disabled
+        C->>S: Send full body and zero terminator
+    else Entire file fits in preview
+        C->>S: Send preview with ieof on zero chunk
+    else More bytes remain
+        C->>S: Send preview and zero chunk without ieof
+        opt Server needs remaining bytes
+            S-->>C: 100 Continue
+            C->>S: Send remaining chunks and zero terminator
+        end
+    end
+    S-->>C: Final response
+    C->>C: Check verdict evidence even for an early response
+```
 
-## Connection to our ICAP client
-
-Explain the consequences for the appropriate architectural layer, client configuration, protocol/business behavior and existing roadmap steps. Separate provider-dependent behavior from our current MWE assumptions.
-
-## Provider-specific points to clarify
-
-Use the D5 questions in the [original questionnaire](../00-provider-questionnaire.md). Explain why each matters and what alternative provider behavior would mean for the client. Do not invent provider answers.
-
-## Check your understanding
-
-Conclude with a short recap and 3–5 technical self-check questions with explanations, not meeting-management fields.
+<table>
+  <thead>
+    <tr><th>Step</th><th>Participants</th><th>Action or message</th><th>Flow and condition</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Client → Server</td>
+      <td>Send full body and zero terminator</td>
+      <td><code>alt</code> Preview disabled</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Client → Server</td>
+      <td>Send preview with ieof on zero chunk</td>
+      <td><code>else</code> Entire file fits in preview</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Client → Server</td>
+      <td>Send preview and zero chunk without ieof</td>
+      <td><code>else</code> More bytes remain</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Server → Client</td>
+      <td>100 Continue</td>
+      <td rowspan="2"><code>else</code> More bytes remain<br/><code>opt</code> Server needs remaining bytes</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Client → Server</td>
+      <td>Send remaining chunks and zero terminator</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Server → Client</td>
+      <td>Final response</td>
+      <td rowspan="2">Main flow</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Client</td>
+      <td>Check verdict evidence even for an early response</td>
+    </tr>
+  </tbody>
+</table>
