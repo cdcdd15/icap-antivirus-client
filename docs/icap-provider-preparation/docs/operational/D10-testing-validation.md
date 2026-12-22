@@ -8,6 +8,14 @@
 - Non-production endpoint, authorized harmless EICAR testing, and sanitized provider wire examples.
 - What a passing mock suite proves and what remains unproven about real provider compatibility.
 
+### Is EICAR testing authorized?
+
+**May we deliberately trigger an antivirus detection on the provider’s non-production ICAP endpoint?** The [EICAR test file](https://www.eicar.org/download-anti-malware-testfile/) is a harmless sample designed to trigger antivirus detection without using real malware. It can still generate security alerts or trigger quarantine. Access to a test endpoint alone does not establish permission to run this test.
+
+**Before testing**, ask the provider which endpoint and time window are approved, who needs advance notice, and what ICAP status and verdict headers to expect. Permission is still unconfirmed.
+
+**During the authorized test (steps 5–8)**, use provider logs to confirm the sample reached the scanner and compare the response with [D7’s verdict rules](../business/D7-antivirus-verdict-contract.md). If local antivirus blocks the file before upload, the provider’s detection and the client’s verdict mapping remain untested.
+
 ## Client and server interaction
 
 ```mermaid

@@ -7,6 +7,20 @@
 - Differences between DEV, QA, UAT and PROD; client configuration versus infrastructure provisioning.
 - Typical connection failures: DNS, connection refused, route unavailable and timeout.
 
+### Does the provider support ICAP, ICAPS or both?
+
+Ask which connections the provider accepts **for our scanning service in each environment**. A product may support both modes while the production endpoint requires TLS.
+
+| Provider answer | What the client sends after TCP connects (step 3) | What the endpoint expects |
+| --- | --- | --- |
+| Plain ICAP only | The ICAP request starts immediately (step 4). | The server reads ICAP directly. The connection provides no TLS encryption for file bytes or headers. |
+| ICAPS only | The client completes a TLS handshake and verifies the server certificate before step 4. | The server or load balancer accepts TLS first, then reads ICAP over the encrypted connection. |
+| Both | The client uses the mode approved for that environment. | The provider identifies the hostname, port and service path for each mode. These may differ. |
+
+**Example.** DEV might allow plain ICAP while PROD requires ICAPS. The current plain TCP client could reach the production port and still fail at step 4 because the endpoint expects a TLS handshake. A successful TCP connection alone does not establish protocol compatibility. If TLS is required, a failed handshake must not trigger a retry over plain ICAP.
+
+**Ask the provider** for the approved mode, hostname, port and service path in DEV, QA, UAT and PROD. If TLS terminates at a load balancer, ask whether the connection from there to the ICAP server is also encrypted. See [D2 — TLS and authentication](D2-tls-authentication.md) for certificate and client authentication requirements.
+
 ## Client and server interaction
 
 ```mermaid

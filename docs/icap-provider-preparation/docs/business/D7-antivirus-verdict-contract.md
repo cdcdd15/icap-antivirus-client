@@ -8,6 +8,14 @@
 - Client fail-closed policy versus provider fail-open behavior.
 - Synthetic mock contract versus confirmed real-provider semantics and adapter responsibility.
 
+### Fail open & fail close beahvior. What happens if the antivirus engine is unavailable?
+
+**Client fails closed (steps 4–7).** The client returns `CLEAN` only when the agreed verdict rules establish that the file passed inspection. If the provider reports an engine outage or the response is ambiguous, the client reports a technical failure. The calling application should withhold the file. A failed scan alone is no evidence of infection.
+
+**Provider may fail open (step 2).** A provider configured to fail open lets content pass when its engine cannot inspect it. The provider might signal that it skipped the scan, or it might send the same response it sends for clean files. We still need to confirm which behavior applies.
+
+**Example.** Suppose the client uploads the entire file and receives ICAP `204`. The [P3.S6 mock contract](../../../roadmap/P3.S6-antivirus-scan-orchestration.md) maps that exchange to `CLEAN`. If a real provider also returns an identical `204` during an outage, the client cannot distinguish a skipped scan from a clean one. Before accepting that response as `CLEAN`, obtain a provider guarantee that it means inspection succeeded or require a separate signal confirming successful inspection.
+
 ## Client and server interaction
 
 ```mermaid

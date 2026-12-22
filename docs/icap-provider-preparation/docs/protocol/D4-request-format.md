@@ -8,6 +8,37 @@
 - Binary-safe chunking, chunk lengths, normal termination, and content metadata such as filename and MIME type.
 - Mandatory protocol fields versus provider-specific headers; Content-Length versus chunk framing.
 
+### What should a complete REQMOD request look like?
+
+Ask for a raw request accepted by the provider. Compare it with this illustrative full upload of the four ASCII bytes `TEST`. Each line ends in CRLF, including the blank line after the final zero.
+
+```text
+REQMOD icap://icap.example.invalid/scan ICAP/1.0
+Host: icap.example.invalid
+Allow: 204
+Encapsulated: req-hdr=0, req-body=114
+
+POST /upload HTTP/1.1
+Host: upload.example.invalid
+Content-Type: application/octet-stream
+Content-Length: 4
+
+4
+TEST
+0
+
+```
+
+| Layer | What the example requires | Ask the provider |
+| --- | --- | --- |
+| ICAP request (step 2) | The request line selects the service. The outer `Host` identifies the ICAP endpoint. `Encapsulated` is mandatory and locates the HTTP sections. `Allow: 204` is conditional as explained in [D3](D3-icap-capabilities.md). | What exact URI, ICAP headers and vendor identification fields must we send? |
+| Encapsulated HTTP request (steps 1 and 3) | The synthetic HTTP/1.1 POST needs its own `Host`. It describes the upload without opening a second connection. This example includes the MIME type and original file length. | Is a synthetic POST accepted? Which path and host values are valid? Are `Content-Type`, `Content-Length` or a filename mandatory? |
+| File body (steps 4–7) | ICAP carries the bytes in chunks even when the inner HTTP message includes a length. | Can the service accept multiple binary chunks and an upload whose total length is unknown? |
+
+**Checking the offsets.** Count from the `P` of `POST` at offset zero through the blank line after `Content-Length`. Those 114 bytes place the first chunk size at offset 114. Changing an HTTP header requires recalculating the offset. The first `4` on its own line is hexadecimal and counts only the bytes in `TEST`. The final `0` and blank line end the body.
+
+See [RFC 3507 §4.4](https://www.rfc-editor.org/rfc/rfc3507.html#section-4.4) for encapsulation and [§4.8.1](https://www.rfc-editor.org/rfc/rfc3507.html#section-4.8.1) for REQMOD requests.
+
 ## Client and server interaction
 
 ```mermaid

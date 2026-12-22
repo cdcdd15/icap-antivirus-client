@@ -8,6 +8,18 @@
 - One-way TLS versus mTLS, and what extra prerequisites a client certificate would introduce.
 - Certificate rotation, supported TLS versions and diagnosing handshake failures.
 
+### What to confirm with the provider
+
+| Topic | How it works | Ask the provider |
+| --- | --- | --- |
+| ICAP versus ICAPS | Plain ICAP runs directly over TCP. ICAPS adds a TLS handshake before the client sends ICAP headers or file bytes. | Which environments require TLS? |
+| TLS termination | The endpoint that completes the handshake presents its certificate and decrypts the traffic. If a load balancer passes TLS through, the ICAP server does this. If the load balancer terminates TLS, the backend connection has its own security settings. | Where does TLS terminate? Is the connection to the backend also encrypted? |
+| Server authentication and CA chain | The client checks the hostname and certificate validity, then verifies a chain from the server certificate through any intermediate certificate authorities (CAs) to a trusted root. | Which CA signed the endpoint certificate? Will you supply the CA chain and a way to verify the root certificate independently? |
+| JVM default versus dedicated truststore | The JVM default truststore supplies trusted CAs for Java applications using the default settings. A dedicated truststore lets the ICAP client use a separate set of approved CAs without changing trust for other applications. | Does the service use a private CA that our JVM may need to trust? |
+| One-way TLS versus mutual TLS (mTLS) | In one-way TLS, the client authenticates the server. With mTLS, the server also verifies the client certificate. The client needs its own certificate chain and matching private key, typically held in a keystore. The private key stays with the client. | Is mTLS required? Which CAs may issue client certificates, and who handles renewal? |
+
+For Java configuration, see the [Java 17 JSSE Reference Guide](https://docs.oracle.com/en/java/javase/17/security/java-secure-socket-extension-jsse-reference-guide.html). For certificate exchange, see [RFC 8446 §4.4](https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4).
+
 ## Client and server interaction
 
 ```mermaid
